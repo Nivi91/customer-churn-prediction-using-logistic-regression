@@ -1,0 +1,4 @@
+simpleenv/
+.vscode/
+*.pkl
+__pycache__/

@@ -1,105 +1,218 @@
-📊 Customer Churn Prediction using Logistic Regression
-🔍 Project Overview
 
-Customer churn is a key challenge for subscription-based businesses. This project builds a machine learning model to predict whether a customer is likely to leave the company based on demographic details and service usage patterns. The objective is to help businesses take early, data-driven retention actions.
+---
 
-📁 Dataset
+# 📊 Customer Churn Prediction using Machine Learning
 
-Telco Customer Churn Dataset
+## 🔍 Project Overview
 
-👤 Each row represents one customer
+Customer churn is a critical problem for subscription-based businesses. Losing existing customers directly impacts revenue and growth.
 
-🎯 Target variable: Churn (Yes / No)
+This project builds an end-to-end machine learning pipeline to predict whether a customer is likely to churn using the Telco Customer Churn dataset.
 
-🧾 Features include demographics, account details, and subscribed services
+The primary objective was not just to maximize accuracy, but to reduce false negatives — meaning to identify as many at-risk customers as possible and minimize revenue loss.
 
-🛠️ Tools & Technologies
+---
 
-🐍 Python
+## 📁 Dataset
 
-📦 pandas, numpy – data handling
+**Telco Customer Churn Dataset**
 
-📊 matplotlib, seaborn – visualization
+* Each row represents one customer
+* Target variable: `Churn` (Yes / No)
+* Features include:
 
-🤖 scikit-learn – preprocessing, model building, evaluation
+  * Demographic information
+  * Contract type
+  * Tenure
+  * Monthly charges
+  * Service subscription details
 
-⚙️ Project Workflow
-1️⃣ Data Loading & Inspection
+---
 
-Loaded dataset using pandas
+## 🛠️ Tech Stack
 
-Checked structure, data types, and missing values
+* Python
+* pandas, numpy – data processing
+* matplotlib, seaborn – visualization
+* scikit-learn – preprocessing, modeling, evaluation
+* joblib – model persistence
 
-Removed non-informative identifier columns
+---
 
-2️⃣ Data Cleaning & Preprocessing
+# ⚙️ Project Workflow
 
-Handled missing values
+---
 
-Encoded categorical variables using Label Encoding
+## 1️⃣ Data Inspection & Cleaning
 
-Split data into features and target variable
+* Loaded dataset using pandas
+* Checked structure, data types, and missing values
+* Removed null records
+* Dropped `customerID` (non-informative identifier)
 
-Applied train-test split (80% training, 20% testing)
+---
 
-Scaled features using StandardScaler
+## 2️⃣ Preprocessing
 
-3️⃣ Exploratory Data Analysis (EDA)
+* Encoded categorical variables using Label Encoding
+* Separated features and target variable
+* Split data into 80% training and 20% testing
+* Applied `StandardScaler` for feature normalization
 
-Analyzed churn distribution
+---
 
-Checked whether the dataset is balanced or imbalanced
+## 3️⃣ Exploratory Data Analysis (EDA)
 
-4️⃣ Model Building
+* Analyzed churn distribution (slight class imbalance observed)
+* Identified key patterns:
 
-Built a Logistic Regression model for churn prediction
+  * Month-to-month contracts had higher churn
+  * Customers with lower tenure churned more frequently
+  * Higher monthly charges correlated with higher churn
 
-Chosen due to:
+---
 
-✔️ Suitability for binary classification
+# 🤖 Model Development
 
-✔️ Interpretability
+---
 
-✔️ Business-friendly insights
+## 🔹 Logistic Regression (Baseline)
 
-5️⃣ Model Evaluation
+Chosen because:
 
-Evaluated model performance using:
+* Suitable for binary classification
+* Interpretable
+* Easy to connect model results to business decisions
 
-✅ Accuracy score
+### Baseline Results (Threshold = 0.5)
 
-✅ Precision, Recall, F1-score
+* Accuracy: **0.82**
+* AUC: **0.86**
+* Recall (Churn class): **0.57**
 
-✅ Confusion matrix visualization
+Observation:
+The model performed well overall, but recall for churn customers was relatively low. Many churn cases were being missed.
 
-📈 Results
+---
 
-The Logistic Regression model predicts customer churn with reasonable accuracy. Evaluation metrics and the confusion matrix help understand correct predictions and model errors.
+## 🔹 Threshold Optimization
 
-💼 Business Impact
+Since missing a churn customer leads to revenue loss, the decision threshold was reduced from **0.5 to 0.35**.
 
-This model helps organizations:
+### Updated Results (Threshold = 0.35)
 
-🚨 Identify customers at risk of churn
+* Accuracy: **0.79**
+* Recall (Churn class): **0.75**
 
-🎯 Take preventive actions such as offers or personalized services
+This significantly reduced false negatives and improved the model’s usefulness from a business perspective.
 
-📉 Reduce customer loss and improve retention
+---
 
-🧠 Conclusion
+## 🔹 Hyperparameter Tuning
 
-This project demonstrates a complete machine learning workflow, including data cleaning, preprocessing, feature scaling, model training, and evaluation. It highlights how Logistic Regression can be used to solve real-world business problems like customer churn prediction.
+Performed GridSearchCV on Logistic Regression by tuning the regularization parameter `C` using 5-fold cross-validation and optimizing for recall.
 
-🔮 Future Improvements
+Result:
+No significant improvement over baseline, indicating the default configuration was already near optimal.
 
-🔄 Try multiple machine learning models for comparison
+---
 
-⚙️ Perform hyperparameter tuning
+## 🔹 Random Forest (Model Comparison)
 
-⚖️ Handle class imbalance if present
+To evaluate whether a non-linear model would perform better, Random Forest was trained and tested.
 
-🌐 Deploy the model using a web application
+### Random Forest Results
 
-✍️ Author
+* Accuracy: **0.80**
+* AUC: **0.83**
+* Recall (Churn class): **0.49**
+
+Observation:
+Random Forest did not outperform Logistic Regression on this dataset in terms of AUC or recall.
+
+---
+
+# 📊 Model Comparison
+
+| Model                      | Accuracy | AUC  | Recall (Churn) |
+| -------------------------- | -------- | ---- | -------------- |
+| Logistic Regression (0.5)  | 0.82     | 0.86 | 0.57           |
+| Logistic Regression (0.35) | 0.79     | 0.86 | **0.75**       |
+| Random Forest              | 0.80     | 0.83 | 0.49           |
+
+---
+
+# 🏆 Final Model Selection
+
+**Selected Model:** Logistic Regression with optimized threshold (0.35)
+
+Reason:
+
+* Highest recall for churn customers
+* Best AUC score
+* Reduced false negatives
+* Strong interpretability
+* Clear alignment with business objectives
+
+---
+
+# 📈 Feature Insights
+
+Based on Logistic Regression coefficients and Random Forest feature importance:
+
+* Month-to-month contracts increase churn probability
+* Higher monthly charges increase churn probability
+* Longer tenure significantly reduces churn probability
+
+These insights can guide targeted retention strategies.
+
+---
+
+# 💼 Business Interpretation
+
+### Cost of Prediction Errors
+
+**False Negative (High Cost)**
+Predicted as staying but actually churned → Direct revenue loss
+
+**False Positive (Lower Cost)**
+Predicted as churn but customer stays → Possible unnecessary discount
+
+By optimizing recall, the model prioritizes reducing high-cost errors and supports proactive retention efforts.
+
+---
+
+# 🧠 Key Takeaways
+
+* Threshold optimization had greater impact than switching models
+* Logistic Regression outperformed Random Forest on this dataset
+* Business-aligned metric selection (recall) is critical
+* Model complexity does not always guarantee better performance
+
+---
+
+# 💾 Model Persistence
+
+The final trained model and scaler were saved using joblib:
+
+* `churn_model.pkl`
+* `scaler.pkl`
+
+These can be integrated into a deployment pipeline.
+
+---
+
+# 🔮 Future Improvements
+
+* Incorporate class balancing techniques
+* Experiment with Gradient Boosting models
+* Perform additional feature engineering
+* Automate optimal threshold selection
+* Deploy as a REST API
+
+---
+
+# ✍️ Author
 
 Niveditha
+
